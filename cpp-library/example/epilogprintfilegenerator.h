@@ -2,9 +2,11 @@
 
 #include <string>
 #include <memory>
+#include <vector>
 
 struct PrnGen;            // From epilog-print-api.h
 enum class EpilogMachine; // From epilog-print-api.h
+enum class LaserType;     // From epilog-print-api.h
 
 class EpilogPrintFileGenerator
 {
@@ -32,6 +34,17 @@ public:
         bool didSucceed;
     };
 
+    struct MachineInfo
+    {
+        EpilogMachine machine;
+        std::string name;
+        float bedWidth;
+        float bedHeight;
+        std::vector<LaserType> laserTypes;
+        bool dualSource;
+        bool airAssist;
+    };
+
     EpilogPrintFileGenerator(const std::string &svgContents,
                              const std::string &settingsJson,
                              EpilogMachine machine);
@@ -42,6 +55,7 @@ public:
     ApiResult generatePrintFile();
 
     static std::string apiVersion();
+    static std::vector<MachineInfo> machines();
 
 private:
     std::unique_ptr<PrnGen, PrnGenDeleterFunctor> m_prnGen;

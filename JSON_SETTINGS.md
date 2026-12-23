@@ -1850,7 +1850,7 @@ Specifies an offset to be applied to the artwork paths in order to accommodate f
 
 The following parameters must be specified:
 - `offset` - The distance to offset the cut paths by. This value follows the length unit options described above.
-- `line_join` - The way in which the ends of artwork segments will be joined together when expanding outwards. For example, when offsetting a rectangle outwards, the individual lines would need to be joined in some way. The options for this are bevel (a straight line connects the two segment ends), round (an arc connects to the two segment ends), and miter (the ends of the segments extend in a straight line until they meet).
+- `line_join` - The way in which the ends of artwork segments will be joined together when expanding outwards. For example, when offsetting a rectangle outwards, the individual lines would need to be joined in some way. The options for this are bevel (a straight line connects the two segment ends), round (an arc connects to the two segment ends), and miter (the ends of the segments extend in a straight line until they meet, or are beveled at corners so sharp that they would meet more than 100 times the offset away).
 
 Example:
 ```

@@ -60,6 +60,22 @@ Provides a the current version of the Epilog PrintAPI.
 
 - [return: `const char *`] A C-string representation of the current version.
 
+### `list_machines`
+
+Lists every machine that print files can be generated for, with what each machine supports. `epilog_print_api_runner --list-machines` prints the same list.
+
+- [return: `CMachineInfoList`] The machines. This object must be freed using the `free_c_machine_info_list` function.
+
+```
+const CMachineInfoList list = list_machines();
+for (uintptr_t i = 0; i < list.machine_count; ++i)
+{
+    const CMachineInfo &machine = list.machines[i];
+    // Do stuff here...
+}
+free_c_machine_info_list(&list);
+```
+
 ### `prn_gen_new`
 
 Provides a `PrnGen` Object. This object will be passed to all other `prn_gen_*` functions.
@@ -262,6 +278,13 @@ Note: This is equivalent to the following:
 free_cstring(result->error);
 ```
 
+### `free_c_machine_info_list`
+
+Frees the memory of a `CMachineInfoList` created by the `list_machines` function, including the `name` and `laser_types` of each machine.
+
+- [param: `CMachineInfoList *` `list`] A `CMachineInfoList` pointer.
+- [return: `bool`] Whether or not the memory was successfully freed.
+
 ### `free_c_progress_report`
 
 Frees the string memory of a `CProgressReport` pointer.
@@ -281,6 +304,29 @@ free_cstring(result->stage_json);
 ### `EpilogMachine`
 
 The type of machine that the print file will be generated for.
+
+### `LaserType`
+
+An enumeration with the following variants:
+
+- [variant: `CO2`] A CO2 laser.
+- [variant: `Fiber`] A fiber laser.
+
+### `CMachineInfo`
+
+- [param: `EpilogMachine` `machine`] The machine, as `prn_gen_new` and `prn_gen_send_file` take it.
+- [param: `const char *` `name`] The machine's name, as `epilog_print_api_runner --machine-type` takes it.
+- [param: `float` `bed_width`] The bed (or galvo field) width in inches.
+- [param: `float` `bed_height`] The bed (or galvo field) height in inches.
+- [param: `const LaserType *` `laser_types`] The laser types a job for this machine can use.
+- [param: `uintptr_t` `laser_type_count`] The number of entries in `laser_types`.
+- [param: `bool` `dual_source`] Whether one job can have both CO2 and fiber processes.
+- [param: `bool` `air_assist`] Whether a process can turn air assist on.
+
+### `CMachineInfoList`
+
+- [param: `const CMachineInfo *` `machines`] The machines, in `EpilogMachine` order.
+- [param: `uintptr_t` `machine_count`] The number of entries in `machines`.
 
 ### `CProgressReport`
 

@@ -2,6 +2,28 @@
 
 Note: This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.5] 2026-12-23
+
+### Added
+
+- Added the `--list-machines` option to `epilog_print_api_runner`. It prints every machine type as JSON: its `--machine-type` name, its id, its bed size in inches, the laser types it supports, and whether it allows dual-source jobs and air assist.
+- Added `list_machines` to the C++ library. It returns the same machine list as `epilog_print_api_runner --list-machines`, as `CMachineInfo` structs. Free the list with `free_c_machine_info_list`.
+
+### Changed
+
+- Improved the performance of laser side offsets (`laser_side`).
+
+### Fixed
+
+- Fixed bugs in laser side offsets, clip paths, and white-fill knockouts.
+- Laser side offsets with miter joins no longer make long spikes at extremely sharp corners (under about 1.15°). Those corners are beveled instead.
+- Vector processes no longer drop or cut short paths whose `clip-path` should keep them. This affected clip paths whose shapes have their own `transform` (common in SVGs converted from PDF), clip paths with a `transform` or `clipPathUnits="objectBoundingBox"`, clip paths that are themselves clipped, and clipped jobs with a custom `svg_origin`.
+- Zing engrave processes now move the table to each process's own `focus`. Previously the table moved only for the first engrave process, and in a job with a single process it didn't return to the focused position after the job.
+- Zing vector and hatch processes now move the table to each process's own `focus`, including negative values. Previously the table moved only for the first one, and a negative `focus` was ignored.
+- Zing jobs with `autofocus` set to `false` no longer move the table 0.001".
+- Engrave `focus` and `thickness` values are now rounded to the nearest 0.001" (0.01" on a Fibermark), as vector ones are, instead of rounded toward zero.
+- Engrave processes that follow a vector process in the same job are no longer distorted.
+
 ## [1.4.4] 2026-11-20
 
 ### Added

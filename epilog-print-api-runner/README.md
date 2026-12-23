@@ -42,11 +42,11 @@ Note: The binary is contained in the `wasi` folder.
 
 ### `-i, --input-svg <INPUT_SVG>`
 
-The input artwork svg file.
+The input artwork svg file. Required unless `--list-machines` is specified.
 
 ### `-s, --input-settings <INPUT_SETTINGS>`
 
-The input settings json file.
+The input settings json file. Required unless `--list-machines` is specified.
 
 See the [Json Settings Document](../JSON_SETTINGS.md) on how to form the settings json file.
 
@@ -124,6 +124,35 @@ This can be a comma-separated list or you can provide the argument multiple time
 ### `--to-stdout`
 
 If this option is specified, the generated output will be sent to stdout.
+
+### `--list-machines` (Optional)
+
+Prints every machine type to stdout as JSON and exits. It cannot be combined with any other option. The C++ library's `list_machines` function returns the same list. Each entry has:
+
+- `name`: the `--machine-type` value
+- `id`: the machine type's numeric value in the PrintAPI
+- `bed_size`: the bed (or galvo field) width and height in inches
+- `laser_types`: the laser types a job for the machine can use (`co2`, `fiber`)
+- `dual_source`: whether one job can have both CO2 and fiber processes
+- `air_assist`: whether a process can turn air assist on
+
+```
+./epilog_print_api_runner --list-machines
+```
+
+```json
+[
+  {
+    "name": "pro24",
+    "id": 0,
+    "bed_size": [24.0, 24.0],
+    "laser_types": ["co2", "fiber"],
+    "dual_source": true,
+    "air_assist": true
+  },
+  ...
+]
+```
 
 ### `-h, --help`
 

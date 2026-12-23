@@ -46,6 +46,11 @@ enum class EpilogMachine {
     Ext36 = 25,
 };
 
+enum class LaserType {
+    CO2,
+    Fiber,
+};
+
 enum class EpilogGeneratorType {
     Processes = 0,
     G2 = 1,
@@ -79,6 +84,34 @@ struct CApiResult {
     const char *error;
 };
 #endif
+
+/// A machine as `list_machines` describes it.
+struct CMachineInfo {
+    /// The machine, as `prn_gen_new` and `prn_gen_send_file` take it.
+    EpilogMachine machine;
+    /// The machine's name, as `epilog_print_api_runner --machine-type` takes it.
+    const char *name;
+    /// The bed (or galvo field) width in inches.
+    float bed_width;
+    /// The bed (or galvo field) height in inches.
+    float bed_height;
+    /// The laser types a job for this machine can use.
+    const LaserType *laser_types;
+    /// The number of entries in `laser_types`.
+    uintptr_t laser_type_count;
+    /// Whether one job can have both CO2 and fiber processes.
+    bool dual_source;
+    /// Whether a process can turn air assist on.
+    bool air_assist;
+};
+
+/// Every machine the PrintAPI can generate print files for, from `list_machines`.
+struct CMachineInfoList {
+    /// The machines, in `EpilogMachine` order.
+    const CMachineInfo *machines;
+    /// The number of entries in `machines`.
+    uintptr_t machine_count;
+};
 
 extern "C" {
 
@@ -188,6 +221,24 @@ bool prn_gen_send_file(EpilogMachine machine,
                        const char *data,
                        uintptr_t data_length,
                        const char *ip_address);
+
+/// Lists every machine the PrintAPI can generate print files for, with what each machine supports.
+/// `epilog_print_api_runner --list-machines` prints the same list.
+///
+/// The list must be freed using the `free_c_machine_info_list` function.
+///
+/// ### Safety
+///
+/// This is unsafe because it generates pointers that must be manually freed later.
+CMachineInfoList list_machines();
+
+/// Frees the memory from a `CMachineInfoList` that was created by `list_machines`.
+///
+/// # Safety
+///
+/// This is unsafe because it takes pointers and deallocates them but we cannot guarantee that the
+/// pointers are valid.
+bool free_c_machine_info_list(const CMachineInfoList *list);
 
 /// Converts machine type to generator type.
 EpilogGeneratorType generator_type_from_machine_c(EpilogMachine machine);

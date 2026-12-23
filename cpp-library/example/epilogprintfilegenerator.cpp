@@ -86,3 +86,30 @@ std::string EpilogPrintFileGenerator::apiVersion()
 {
     return fromCStringAndFree(api_version());
 }
+
+std::vector<EpilogPrintFileGenerator::MachineInfo>
+EpilogPrintFileGenerator::machines()
+{
+    // Convert the c structs into c++ structs.
+    const auto list = list_machines();
+    std::vector<MachineInfo> machines;
+    for (uintptr_t i = 0; i < list.machine_count; ++i)
+    {
+        const auto &machine = list.machines[i];
+        machines.push_back(MachineInfo{
+            machine.machine,
+            std::string(machine.name),
+            machine.bed_width,
+            machine.bed_height,
+            std::vector<LaserType>(machine.laser_types,
+                                   machine.laser_types + machine.laser_type_count),
+            machine.dual_source,
+            machine.air_assist});
+    }
+
+    // IMPORTANT: Free the memory of list.
+    free_c_machine_info_list(&list);
+
+    // Return the result.
+    return machines;
+}

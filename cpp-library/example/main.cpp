@@ -42,6 +42,14 @@ int main(int argc, char *argv[])
               << EpilogPrintFileGenerator::apiVersion()
               << std::endl;
 
+    // List the machines that print files can be generated for.
+    std::cout << "Supported machines:";
+    for (const auto &machine : EpilogPrintFileGenerator::machines())
+    {
+        std::cout << " " << machine.name;
+    }
+    std::cout << std::endl;
+
     if (argc != 3)
     {
         std::cerr << "Program usage: epilog-print-api-example.exe <SVG_FILE> <SETTINGS_FILE>" << std::endl;
